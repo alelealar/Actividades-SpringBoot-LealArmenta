@@ -21,6 +21,7 @@ const cartCounter = document.getElementById('cart-counter');
  */
 document.addEventListener('DOMContentLoaded', async () => {
     // TODO: 1. Llamar a updateCartCounter()
+    updateCartCounter();
     // TODO: 2. Llamar a setupEventListeners()
     setupEventListeners();
     // TODO: 3. Guardar en allProducts el resultado de await obtenerProductos()
@@ -70,7 +71,7 @@ function setupEventListeners() {
             return;
 
         const id = Number(btn.dataset.id);
-        const product = allProducts.find(p => p.id = id);
+        const product = allProducts.find(p => p.id === id);
 
         addToCart(product);
         updateCartCounter();

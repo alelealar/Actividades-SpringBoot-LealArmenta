@@ -44,12 +44,30 @@ export async function obtenerProductos() {
  * @returns {Promise<Object>} El carrito creado por la API (trae su id)
  */
 export async function sendCheckout(cartData) {
+    
     // TODO: 1. Hacer un fetch POST a `${API_URL}/carts/add` con:
     //          - method: 'POST'
     //          - headers: { 'Content-Type': 'application/json' }
     //          - body: JSON.stringify({ userId: 1, products: ... })
     //            products sale de cartData.map(...) y cada uno lleva SÓLO { id, quantity }
+    const response = await fetch(`${API_URL}/carts/add`, {
+        method: "POST",
+        headers: {"Content-type": "application/json"},
+        body: JSON.stringify({
+            userId: 1,
+            products: cartData.map(item => ({
+                id: item.id,
+                quantity: item.quantity
+            }))
+        })
+    });
+
     // TODO: 2. Si !response.ok, lanzar un Error:
     //          throw new Error('Ocurrió un error al procesar la compra en el servidor.')
-    // TODO: 3. Retornar response.json()
+    if (!response.ok) {
+        throw new Error("No se logró procesar el pago");
+    }
+
+    // TODO: 3. Retornar response.json()    
+    return response.json();
 }

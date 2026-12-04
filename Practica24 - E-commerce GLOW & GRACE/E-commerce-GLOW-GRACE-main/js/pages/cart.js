@@ -23,7 +23,9 @@ const modalCloseBtn = document.getElementById('modal-close-btn');
  */
 document.addEventListener('DOMContentLoaded', () => {
     // TODO: 1. Llamar a renderCartPage()
+    renderCartPage();
     // TODO: 2. Llamar a setupEventListeners()
+    setupEventListeners();
 });
 
 /**
@@ -31,10 +33,21 @@ document.addEventListener('DOMContentLoaded', () => {
  */
 function renderCartPage() {
     // TODO: 1. Si el carrito está vacío, poner emptyCartTemplate() en cartItemContainer.innerHTML
-    //          Si no, poner cart.map(cartItemTemplate).join('')
+    if(cart.length === 0){
+        cartItemContainer.innerHTML = emptyCartTemplate();
+    }
+    else{
+         //Si no, poner cart.map(cartItemTemplate).join('')
+        cartItemContainer.innerHTML = cart.map(cartItemTemplate).join('');
+    }
     // TODO: 2. Poner getCartUnitCount() en summaryCount.textContent
+    summaryCount.textContent = getCartUnitCount();
     // TODO: 3. Poner `$${getCartTotal()}` en summaryTotal.textContent
+    summaryTotal.textContent = `${getCartTotal()}`;
+
     // TODO: 4. Llamar a lucide.createIcons() para que aparezca el ícono de la papelera
+    lucide.createIcons();
+
 }
 
 /**
@@ -42,16 +55,36 @@ function renderCartPage() {
  */
 function setupEventListeners() {
     // TODO: 1. Escuchar 'click' en cartItemContainer (delegación: los botones se recrean en cada render):
-    //          - Si e.target.closest('.qty-btn') existe:
-    //              handleQuantityChange(Number(btn.dataset.id), btn.classList.contains('plus'))
-    //          - Si e.target.closest('.delete-btn') existe:
-    //              handleRemove(Number(btn.dataset.id))
-    //
+    cartItemContainer.addEventListener("click", (e) => {
+
+        const qtyBtn = e.target.closest(".qty-btn");
+        const deleteBtn = e.target.closest(".delete-btn");
+        //          - Si e.target.closest('.qty-btn') existe:
+        //              handleQuantityChange(Number(btn.dataset.id), btn.classList.contains('plus'))
+        if (qtyBtn) {
+            const id = Number(qtyBtn.dataset.id);
+            handleQuantityChange(id, qtyBtn.classList.contains('plus'));
+        }
+
+        //          - Si e.target.closest('.delete-btn') existe:
+        //              handleRemove(Number(btn.dataset.id))
+        if (deleteBtn) {
+            handleRemove(Number(deleteBtn.dataset.id));
+        }
+
+    })
+
     // TODO: 2. Escuchar 'submit' en checkoutForm y pasarle la función handleCheckout
-    //
+    checkoutForm.addEventListener("submit", handleCheckout);
+
     // TODO: 3. Escuchar 'click' en modalCloseBtn:
-    //          - Quitar la clase 'active' a modal y a overlay
-    //          - Redirigir a 'index.html'
+    modalCloseBtn.addEventListener("click", ()=>{
+        //          - Quitar la clase 'active' a modal y a overlay
+        modal.classList.remove("active");
+        overlay.classList.remove("active");
+        //          - Redirigir a 'index.html'
+        window.location.href = "index.html";
+    });
 }
 
 /**
@@ -62,8 +95,20 @@ function setupEventListeners() {
  */
 function handleQuantityChange(id, isPlus) {
     // TODO: 1. Buscar el item en cart con find; si no existe, return
+    const item = cart.find(i => i.id === id);
+
     // TODO: 2. Si isPlus, sumarle 1 a quantity. Si no y quantity > 1, restarle 1
+    if (!item) return;
+
+    if (isPlus) {
+        item.quantity += 1;
+    } else if (item.quantity > 1) {
+        item.quantity -= 1;
+    }
+
     // TODO: 3. Llamar a saveCart() y renderCartPage()
+    saveCart();
+    renderCartPage();
 }
 
 /**
@@ -73,7 +118,12 @@ function handleQuantityChange(id, isPlus) {
  */
 function handleRemove(id) {
     // TODO: Si window.confirm('¿Estás seguro que deseas eliminar el producto del carrito?')
-    //       es true, llamar a removeFromCart(id) y renderCartPage()
+    
+    if (window.confirm("¿Estás seguro de que quieres borrar el producto del carrito?")) {
+        //       es true, llamar a removeFromCart(id) y renderCartPage()
+        removeFromCart(id);
+        renderCartPage();
+    }
 }
 
 /**
@@ -83,15 +133,43 @@ function handleRemove(id) {
  */
 async function handleCheckout(e) {
     // TODO: 1. Llamar a e.preventDefault()
+    e.preventDefault();
     // TODO: 2. Si el carrito está vacío, alert('Tu carrito está vacío. Agrega productos antes de confirmar la compra.') y return
+    if(cart.length === 0){
+        alert('Tu carrito está vacío. Agrega productos antes de confirmar la compra.');
+        return;
+    }
     // TODO: 3. Estado de carga: guardar el texto original de confirmBtn, deshabilitarlo
     //          (disabled = true) y cambiar su texto a 'Procesando...'
+    const ogText = confirmBtn.textContent;
+    confirmBtn.disabled = true;
+    confirmBtn.textContent = "Procesando...";
     // TODO: 4. Dentro de un try:
     //          - const result = await sendCheckout(cart)
     //          - Poner `#${result.id}` en #modal-transaction-id
     //          - Poner getCartUnitCount() en #modal-products-count   (ANTES de vaciar el carrito)
     //          - clearCart() y renderCartPage()
     //          - Agregar la clase 'active' a modal y a overlay
-    // TODO: 5. En el catch: alert('Hubo un error al procesar tu compra. Por favor, intenta de nuevo.')
-    // TODO: 6. En el finally: volver a habilitar confirmBtn y regresarle su texto original
+    try {
+        const result = await sendCheckout(cart);
+        document.getElementById("modal-transaction-id").textContent = `#${result.id}`;
+        document.getElementById("modal-products-count").textContent = getCartUnitCount();
+
+        clearCart();
+        renderCartPage();
+
+        modal.classList.add("active");
+        overlay.classList.add("active")
+
+    } catch (error) {
+        // TODO: 5. En el catch: alert('Hubo un error al procesar tu compra. Por favor, intenta de nuevo.')
+        alert("Hubo un error al procesar tu compra. Por favor, intenta de nuevo.");
+        
+    } finally{
+        // TODO: 6. En el finally: volver a habilitar confirmBtn y regresarle su texto original
+        confirmBtn.disabled = false;
+        confirmBtn.textContent = ogText;
+    }
+   
+    
 }

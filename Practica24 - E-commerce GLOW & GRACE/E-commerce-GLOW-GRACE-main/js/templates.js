@@ -34,7 +34,7 @@ export const productCardTemplate = (product) => `
         <div class="product-info">
             <h3>${product.title}</h3>
             <div class="price-container">
-                <span class="old-price">${formatPrice(product.title * 1.25)}</span>
+                <span class="old-price">${formatPrice(product.price * 1.25)}</span>
                 <span class="product-price">${formatPrice(product.price)}</span>
             </div>
             <button class="btn-primary add-to-cart-btn" data-id="${product.id}">
@@ -58,19 +58,19 @@ export const productCardTemplate = (product) => `
  */
 export const cartItemTemplate = (item) => `
     <div class="cart-item">
-        <img src="IMAGEN" alt="TITULO">
+        <img src="${item.thumbnail}" alt="${item.title}">
         <div class="cart-item-info">
-            <h4>TITULO</h4>
-            <p>PRECIO c/u</p>
+            <h4>${item.title}</h4>
+            <p>${formatPrice(item.price)} c/u</p>
             <div class="quantity-controls">
-                <button class="qty-btn minus" data-id="ID">-</button>
-                <span class="qty-value">CANTIDAD</span>
-                <button class="qty-btn plus" data-id="ID">+</button>
+                <button class="qty-btn minus" data-id="${item.id}">-</button>
+                <span class="qty-value">${item.quantity}</span>
+                <button class="qty-btn plus" data-id="${item.id}">+</button>
             </div>
         </div>
         <div class="cart-item-subtotal">
-            <p>Subtotal: SUBTOTAL</p>
-            <button class="delete-btn" data-id="ID">
+            <p>Subtotal: ${formatPrice(item.price * item.quantity)}</p>
+            <button class="delete-btn" data-id="${item.id}">
                 <i data-lucide="trash-2"></i> Eliminar
             </button>
         </div>
